@@ -97,7 +97,7 @@ metadata = Model.metadata  # pylint: disable=no-member
 logger = logging.getLogger(__name__)
 
 # Per-process SQLAlchemy engine cache (#27897). Key is
-# (database_id, str(sqlalchemy_url), repr(sorted(engine_kwargs.items()))).
+# (database_id, sqlalchemy_url.render_as_string(hide_password=False), repr(sorted(engine_kwargs.items()))).
 # Lock-guarded against the gunicorn-threaded check-then-set race on first
 # access. Cache is per-process, per-(URL + final engine_kwargs), so a
 # password rotation, host change, or DB_CONNECTION_MUTATOR producing
@@ -637,7 +637,7 @@ class Database(CoreDatabase, AuditMixinNullable, ImportExportMixin):  # pylint: 
         if cacheable and self.id is not None:
             cache_key = (
                 self.id,
-                str(sqlalchemy_url),
+                sqlalchemy_url.render_as_string(hide_password=False),
                 repr(sorted(engine_kwargs.items())),
             )
             with _ENGINE_CACHE_LOCK:
