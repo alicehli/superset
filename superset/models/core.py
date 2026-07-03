@@ -97,11 +97,13 @@ metadata = Model.metadata  # pylint: disable=no-member
 logger = logging.getLogger(__name__)
 
 # Per-process SQLAlchemy engine cache (#27897). Key is
-# (database_id, str(sqlalchemy_url), repr(sorted(engine_kwargs.items()))).
+# (database_id, url_with_password, repr(sorted(engine_kwargs.items()))).
 # Lock-guarded against the gunicorn-threaded check-then-set race on first
 # access. Cache is per-process, per-(URL + final engine_kwargs), so a
 # password rotation, host change, or DB_CONNECTION_MUTATOR producing
 # different kwargs naturally falls through to a fresh engine.
+# The URL component uses render_as_string(hide_password=False) because
+# SQLAlchemy 2.0 hides passwords from str(URL) by default.
 _ENGINE_CACHE: dict[tuple[int, str, str], Engine] = {}
 _ENGINE_CACHE_LOCK = threading.Lock()
 
@@ -434,7 +436,7 @@ class Database(CoreDatabase, AuditMixinNullable, ImportExportMixin):  # pylint: 
             # do not over-write the password with the password mask
             self.password = conn.password
         conn = conn.set(password=PASSWORD_MASK if conn.password else None)
-        self.sqlalchemy_uri = str(conn)  # hides the password
+        self.sqlalchemy_uri = conn.render_as_string(hide_password=False)
 
     def get_effective_user(self, object_url: URL) -> str | None:
         """
@@ -637,7 +639,7 @@ class Database(CoreDatabase, AuditMixinNullable, ImportExportMixin):  # pylint: 
         if cacheable and self.id is not None:
             cache_key = (
                 self.id,
-                str(sqlalchemy_url),
+                sqlalchemy_url.render_as_string(hide_password=False),
                 repr(sorted(engine_kwargs.items())),
             )
             with _ENGINE_CACHE_LOCK:
