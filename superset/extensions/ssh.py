@@ -23,6 +23,13 @@ from io import StringIO
 from typing import TYPE_CHECKING
 
 import paramiko
+
+# Paramiko 4.0+ removed DSSKey (DSA is insecure), but sshtunnel 0.4.0 still
+# references ``paramiko.DSSKey`` at runtime. Provide a minimal stub so the
+# attribute lookup does not raise ``AttributeError``.
+if not hasattr(paramiko, "DSSKey"):
+    paramiko.DSSKey = None  # type: ignore[attr-defined]
+
 import sshtunnel
 from flask import Flask
 from paramiko import (
