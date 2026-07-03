@@ -88,7 +88,7 @@ dependencies = [
     "bottleneck", # recommended performance dependency for pandas, see https://pandas.pydata.org/docs/getting_started/install.html#performance-dependencies-recommended
     # --------------------------
     "parsedatetime",
-    "paramiko>=3.4.0, <4.0", # 4.0 removed DSSKey, still referenced by sshtunnel
+    "paramiko>=5.0.0, <6.0", # CVE-2026-44405: SHA-1 removed in 5.0
     "pgsanity",
     "Pillow>=11.0.0, <13",
     "polyline>=2.0.0, <3.0",
@@ -104,7 +104,7 @@ dependencies = [
     "rison>=2.0.0, <3.0",
     "selenium>=4.45.0, <5.0",
     "shillelagh[gsheetsapi]>=1.4.4, <2.0",
-    "sshtunnel>=0.4.0, <0.5",
+    "deepnote-sshtunnel>=1.0.0, <2.0", # drop-in sshtunnel fork compatible with paramiko 5
     "simplejson>=4.1.1",
     "slack_sdk>=3.42.0, <4",
     "sqlalchemy>=1.4, <2",
@@ -485,7 +485,7 @@ polyline = "2"
 # --------------------------------------------------------------
 
 # TODO REMOVE THESE DEPS FROM CODEBASE
-paramiko = "3"  # GPL
+paramiko = "5"  # GPL
 pyxlsb = "1"  # GPL
 
 [tool.uv.sources]
